@@ -1,0 +1,932 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AgentAuth Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0b1220;
+      --ink: #e7edff;
+      --muted: #9caccd;
+      --panel: #101a2e;
+      --line: #253452;
+      --primary: #1eb89a;
+      --primary-ink: #e9fff9;
+      --secondary: #3d63c8;
+      --danger: #d94d68;
+      --success-bg: #123127;
+      --error-bg: #3a1f28;
+      --key-bg: #132744;
+      --glow-a: #143556;
+      --glow-b: #10352f;
+      --shadow-blue: 0 12px 28px hsla(214, 52%, 58%, 0.18);
+      --s1: 8px;
+      --s2: 16px;
+      --s3: 24px;
+      --s4: 32px;
+    }
+    [data-theme="light"] {
+      --bg: #f6f8ff;
+      --ink: #162033;
+      --muted: #5f6f8c;
+      --panel: #ffffff;
+      --line: #d4ddf0;
+      --primary: #0f8f75;
+      --secondary: #3557b8;
+      --danger: #b93f57;
+      --success-bg: #daf7ec;
+      --error-bg: #ffe3e8;
+      --key-bg: #deebff;
+      --glow-a: #dbe8ff;
+      --glow-b: #d7f3ea;
+      --shadow-blue: 0 10px 24px hsla(218, 55%, 62%, 0.2);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      font-family: "Space Grotesk", "Segoe UI", Tahoma, sans-serif;
+      background:
+        radial-gradient(circle at 0% 0%, var(--glow-a) 0, transparent 32%),
+        radial-gradient(circle at 100% 0%, var(--glow-b) 0, transparent 36%),
+        var(--bg);
+      min-height: 100vh;
+    }
+
+    .page {
+      max-width: 1220px;
+      margin: var(--s4) auto 80px;
+      padding: 0 var(--s2);
+      animation: fade-in .35s ease;
+    }
+
+    .hero {
+      display: flex;
+      justify-content: space-between;
+      align-items: end;
+      gap: var(--s2);
+      margin-bottom: var(--s3);
+    }
+
+    .title {
+      margin: 0;
+      font-size: clamp(28px, 5vw, 42px);
+      line-height: 1.04;
+      letter-spacing: -0.02em;
+    }
+
+    .sub {
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 15px;
+      max-width: 760px;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid var(--line);
+      padding: var(--s1) var(--s2);
+      border-radius: 999px;
+      background: var(--panel);
+      font-size: 12px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .hero-actions { display: flex; align-items: center; gap: var(--s1); }
+
+    .grid {
+      display: grid;
+      gap: var(--s3);
+      grid-template-columns: 1fr;
+    }
+
+    .card {
+      border: 0;
+      background: transparent;
+      border-radius: 0;
+      padding: 0;
+      box-shadow: none;
+    }
+
+    .card h3 {
+      margin: 0 0 var(--s2);
+      font-size: 18px;
+      letter-spacing: -0.01em;
+    }
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--s1);
+      margin-bottom: var(--s2);
+    }
+    .section-head.compact { justify-content: flex-start; }
+
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s2); }
+    .stack { display: grid; gap: var(--s3); }
+    .grid > .stack:last-child { padding-top: 0; }
+
+    label {
+      display: block;
+      margin-bottom: var(--s1);
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    input, select {
+      width: 100%;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      color: var(--ink);
+      padding: var(--s1) var(--s2);
+      font: inherit;
+      font-size: 14px;
+      outline: none;
+      transition: border-color .2s ease, box-shadow .2s ease;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(10, 127, 102, .14);
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--s1);
+      align-items: center;
+    }
+
+    button {
+      border: 0;
+      border-radius: 12px;
+      padding: var(--s1) var(--s2);
+      color: #fff;
+      background: var(--primary);
+      font: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform .08s ease, filter .2s ease;
+    }
+
+    button:hover { filter: brightness(1.03); }
+    button:active { transform: translateY(1px); }
+    button.alt { background: var(--secondary); }
+    button.warn { background: var(--danger); }
+
+    .status {
+      display: none;
+      margin-top: var(--s2);
+      border-radius: 12px;
+      padding: var(--s1) var(--s2);
+      font-size: 13px;
+      border: 1px solid transparent;
+    }
+
+    .status.ok { display: block; background: var(--success-bg); border-color: #8bddbe; }
+    .status.error { display: block; background: var(--error-bg); border-color: #f19ca5; }
+
+    .keybox {
+      display: none;
+      margin-top: var(--s2);
+      border-radius: 12px;
+      padding: var(--s2);
+      background: var(--key-bg);
+      border: 1px solid #8bb9f0;
+      font-size: 13px;
+      box-shadow: var(--shadow-blue);
+    }
+
+    .muted { color: var(--muted); font-size: 13px; }
+
+    .table-wrap {
+      overflow: auto;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      box-shadow: var(--shadow-blue);
+      background: var(--panel);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      min-width: 760px;
+      background: var(--panel);
+    }
+
+    th, td {
+      text-align: left;
+      padding: var(--s1) var(--s2);
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+    }
+
+    th {
+      background: #131f36;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+      color: #acb9d5;
+      position: sticky;
+      top: 0;
+      z-index: 1;
+    }
+    [data-theme="light"] th {
+      background: #f0f4ff;
+      color: #51607c;
+    }
+
+    .chips { display: flex; flex-wrap: wrap; gap: var(--s1); }
+    .table-actions { display: flex; flex-wrap: wrap; gap: var(--s1); }
+    .chip {
+      border: 1px solid var(--line);
+      background: #16233e;
+      border-radius: 999px;
+      padding: 4px var(--s1);
+      font-size: 12px;
+      white-space: nowrap;
+    }
+    [data-theme="light"] .chip { background: #f2f6ff; }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+      font-size: 12px;
+    }
+
+    .mono-truncate {
+      max-width: 240px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      display: inline-block;
+    }
+
+    .pager {
+      display: flex;
+      align-items: center;
+      gap: var(--s1);
+      margin-top: var(--s1);
+    }
+
+    .pager span { color: var(--muted); font-size: 12px; }
+    .pager button { padding: 6px 10px; }
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--s2);
+    }
+    .metric-card {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--panel);
+      box-shadow: var(--shadow-blue);
+      padding: var(--s2);
+    }
+    .metric-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .metric-value {
+      font-size: 32px;
+      font-weight: 700;
+      line-height: 1.1;
+    }
+    .metric-sub {
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 12px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    @media (max-width: 1040px) {
+      .grid { grid-template-columns: 1fr; }
+      .row { grid-template-columns: 1fr; }
+      .grid > .stack:last-child { padding-top: 0; }
+      .metrics-grid { grid-template-columns: 1fr 1fr; }
+    }
+
+    @keyframes fade-in {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="hero">
+      <div>
+        <h1 class="title">AgentAuth Admin</h1>
+        <p class="sub">Control your workspace agents, credentials, and full audit timeline from one place.</p>
+      </div>
+      <div class="hero-actions">
+        <div class="tag">Workspace-wide visibility</div>
+        <button id="themeToggleBtn" type="button" class="alt">Light Mode</button>
+        <button id="logoutBtn" class="warn">Logout</button>
+      </div>
+    </header>
+
+    <section class="grid">
+      <div class="stack">
+        <article class="card">
+          <div class="section-head compact">
+            <h3 style="margin:0;">Workspace Metrics (24h)</h3>
+            <button id="loadAgentsBtn" class="alt">Refresh All</button>
+          </div>
+          <div class="metrics-grid">
+            <div class="metric-card">
+              <div class="metric-label">Total Requests</div>
+              <div id="mTotalReq" class="metric-value">-</div>
+              <div class="metric-sub">Last 24 hours</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label">Failed Requests</div>
+              <div id="mFailedReq" class="metric-value">-</div>
+              <div class="metric-sub">Last 24 hours</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label">Active Agents</div>
+              <div id="mActiveAgents" class="metric-value">-</div>
+              <div class="metric-sub">With activity in 24h</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label">Revoked Credentials</div>
+              <div id="mRevokedCreds" class="metric-value">-</div>
+              <div class="metric-sub">Total in workspace</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label">Expiring Soon</div>
+              <div id="mExpiringSoon" class="metric-value">-</div>
+              <div class="metric-sub">Rotate within reminder window</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label">Suspicious 401</div>
+              <div id="mSuspicious401" class="metric-value">-</div>
+              <div class="metric-sub">Global last 5 minutes</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label">Top Actions</div>
+              <div id="mTopActions" class="metric-value" style="font-size: 16px; font-weight: 600;">-</div>
+              <div class="metric-sub">action:count</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label">Top Agents</div>
+              <div id="mTopAgents" class="metric-value" style="font-size: 16px; font-weight: 600;">-</div>
+              <div class="metric-sub">name:count</div>
+            </div>
+          </div>
+        </article>
+
+        <div id="status" class="status"></div>
+
+        <article class="card">
+          <h3>Create Agent</h3>
+          <div class="row">
+            <div>
+              <label for="createName">Agent Name</label>
+              <input id="createName" placeholder="weather-bot">
+            </div>
+            <div>
+              <label for="createOwner">Owner</label>
+              <input id="createOwner" placeholder="team-alpha@example.com">
+            </div>
+          </div>
+          <div style="margin-top:16px;">
+            <label for="createPerms">Permissions (comma-separated)</label>
+            <input id="createPerms" value="activity:write,activity:read">
+          </div>
+          <div class="actions" style="margin-top:8px;">
+            <button id="createBtn">Create Agent</button>
+          </div>
+          <div id="createKeyBox" class="keybox">
+            <span id="createKeyText"></span>
+            <button id="copyCreateKeyBtn" type="button" class="alt" style="margin-left:8px; padding:8px;">Copy API Key</button>
+          </div>
+        </article>
+
+        <article class="card">
+          <h3>Agents</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Agent</th><th>Owner</th><th>Permissions</th><th>Actions</th></tr>
+              </thead>
+              <tbody id="agentsBody"></tbody>
+            </table>
+          </div>
+          <div class="pager">
+            <button id="agentsPrevBtn" type="button" class="alt">Prev</button>
+            <button id="agentsNextBtn" type="button" class="alt">Next</button>
+            <span id="agentsPageInfo">Page 1</span>
+          </div>
+        </article>
+      </div>
+
+      <div class="stack">
+        <article class="card">
+          <h3>Credentials</h3>
+          <p class="muted">Pick an agent from the table to load credential history.</p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>ID</th><th>Prefix</th><th>Revoked</th><th>Created</th><th>Last Used</th><th>Action</th></tr>
+              </thead>
+              <tbody id="credsBody"></tbody>
+            </table>
+          </div>
+          <div class="pager">
+            <button id="credsPrevBtn" type="button" class="alt">Prev</button>
+            <button id="credsNextBtn" type="button" class="alt">Next</button>
+            <span id="credsPageInfo">Page 1</span>
+          </div>
+        </article>
+
+        <article class="card">
+          <h3>Activity Logs</h3>
+          <p class="muted">All activity from every agent in this workspace.</p>
+          <div class="actions" style="margin-bottom: 10px;">
+            <label for="activityAgentFilter" style="margin:0;">Agent Filter</label>
+            <select id="activityAgentFilter" style="max-width: 260px;">
+              <option value="">All agents</option>
+            </select>
+            <button id="refreshActivityBtn" class="alt">Refresh Activity</button>
+            <button id="exportBtn" class="alt">Export CSV</button>
+          </div>
+          <div class="row" style="margin-bottom: 8px;">
+            <div>
+              <label for="activityActionFilter">Action</label>
+              <input id="activityActionFilter" placeholder="sync">
+            </div>
+            <div>
+              <label for="activityStatusFilter">Status</label>
+              <select id="activityStatusFilter">
+                <option value="">Any</option>
+                <option value="success">success</option>
+                <option value="failed">failed</option>
+              </select>
+            </div>
+          </div>
+          <div class="row" style="margin-bottom: 8px;">
+            <div>
+              <label for="activityFromFilter">Created After</label>
+              <input id="activityFromFilter" type="datetime-local">
+            </div>
+            <div>
+              <label for="activityToFilter">Created Before</label>
+              <input id="activityToFilter" type="datetime-local">
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Time</th><th>Agent ID</th><th>Action</th><th>Status</th><th>Path</th><th>Details</th></tr>
+              </thead>
+              <tbody id="activityBody"></tbody>
+            </table>
+          </div>
+          <div class="pager">
+            <button id="activityPrevBtn" type="button" class="alt">Prev</button>
+            <button id="activityNextBtn" type="button" class="alt">Next</button>
+            <span id="activityPageInfo">Page 1</span>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const state = {
+      selectedAgentId: null,
+      agents: [],
+      activityRows: [],
+      activityOffset: 0,
+      activityHasMore: false,
+      credentials: [],
+      perPage: 10,
+      pagination: { agents: 1, credentials: 1 },
+    };
+    const THEME_KEY = "agentauth_ui_theme";
+
+    function headers(extra = {}) {
+      return { "Content-Type": "application/json", ...extra };
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#39;");
+    }
+
+    function formatTime(value) {
+      if (!value) return "-";
+      const d = new Date(value);
+      if (Number.isNaN(d.getTime())) return value;
+      return d.toLocaleString();
+    }
+
+    async function parseError(res) {
+      const text = await res.text();
+      try {
+        const parsed = JSON.parse(text);
+        return parsed.detail || text;
+      } catch {
+        return text || "Request failed";
+      }
+    }
+
+    function showStatus(msg, ok = true) {
+      const el = document.getElementById("status");
+      el.className = ok ? "status ok" : "status error";
+      el.textContent = msg;
+    }
+
+    function parsePerms(v) {
+      return v.split(",").map((x) => x.trim()).filter(Boolean);
+    }
+
+    function applyTheme(theme) {
+      const root = document.documentElement;
+      const btn = document.getElementById("themeToggleBtn");
+      if (theme === "light") {
+        root.setAttribute("data-theme", "light");
+        btn.textContent = "Dark Mode";
+      } else {
+        root.removeAttribute("data-theme");
+        btn.textContent = "Light Mode";
+      }
+      localStorage.setItem(THEME_KEY, theme);
+    }
+
+    function pagedRows(rows, page) {
+      const totalPages = Math.max(1, Math.ceil(rows.length / state.perPage));
+      const safePage = Math.min(Math.max(1, page), totalPages);
+      const start = (safePage - 1) * state.perPage;
+      return {
+        rows: rows.slice(start, start + state.perPage),
+        page: safePage,
+        totalPages,
+      };
+    }
+
+    function updatePager(prefix, page, totalPages) {
+      document.getElementById(`${prefix}PageInfo`).textContent = `Page ${page} of ${totalPages}`;
+      document.getElementById(`${prefix}PrevBtn`).disabled = page <= 1;
+      document.getElementById(`${prefix}NextBtn`).disabled = page >= totalPages;
+    }
+
+    function renderAgentsTable() {
+      const tbody = document.getElementById("agentsBody");
+      const result = pagedRows(state.agents, state.pagination.agents);
+      state.pagination.agents = result.page;
+      tbody.innerHTML = "";
+      for (const a of result.rows) {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>
+            <div><strong>${escapeHtml(a.name)}</strong></div>
+            <div class="muted"><code>${escapeHtml(a.agent_id)}</code></div>
+          </td>
+          <td>${escapeHtml(a.owner)}</td>
+          <td><div class="chips">${a.permissions.map((p) => `<span class="chip">${escapeHtml(p)}</span>`).join("")}</div></td>
+          <td>
+            <div class="table-actions">
+              <button data-action="credentials" data-id="${escapeHtml(a.agent_id)}" class="alt">Credentials</button>
+              <button data-action="permissions" data-id="${escapeHtml(a.agent_id)}">Update Perms</button>
+            </div>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      }
+      updatePager("agents", result.page, result.totalPages);
+    }
+
+    function renderActivityTable() {
+      const tbody = document.getElementById("activityBody");
+      tbody.innerHTML = "";
+      for (const row of state.activityRows) {
+        const details = row.details ? JSON.stringify(row.details) : "-";
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${escapeHtml(formatTime(row.created_at))}</td>
+          <td><code class="mono-truncate" title="${escapeHtml(row.agent_id)}">${escapeHtml(row.agent_id)}</code></td>
+          <td>${escapeHtml(row.action || "-")}</td>
+          <td>${escapeHtml(row.status || "-")}</td>
+          <td>${escapeHtml(row.path || "-")}</td>
+          <td><code class="mono-truncate" title="${escapeHtml(details)}">${escapeHtml(details)}</code></td>
+        `;
+        tbody.appendChild(tr);
+      }
+      const page = Math.floor(state.activityOffset / state.perPage) + 1;
+      document.getElementById("activityPageInfo").textContent = `Page ${page}`;
+      document.getElementById("activityPrevBtn").disabled = state.activityOffset <= 0;
+      document.getElementById("activityNextBtn").disabled = !state.activityHasMore;
+    }
+
+    function renderCredentialsTable() {
+      const tbody = document.getElementById("credsBody");
+      const result = pagedRows(state.credentials, state.pagination.credentials);
+      state.pagination.credentials = result.page;
+      tbody.innerHTML = "";
+      for (const c of result.rows) {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${c.id}</td>
+          <td><code>${escapeHtml(c.key_prefix)}</code></td>
+          <td>${c.revoked ? "yes" : "no"}</td>
+          <td>${escapeHtml(formatTime(c.created_at))}</td>
+          <td>${c.last_used_at ? escapeHtml(formatTime(c.last_used_at)) : "-"}</td>
+          <td>${c.revoked ? "" : `<button class="warn" data-action="revoke" data-id="${c.id}">Revoke</button>`}</td>
+        `;
+        tbody.appendChild(tr);
+      }
+      updatePager("creds", result.page, result.totalPages);
+    }
+
+    async function loadAgents() {
+      const res = await fetch("/admin/agents", { headers: headers() });
+      if (!res.ok) throw new Error(await parseError(res));
+      const agents = await res.json();
+      state.agents = agents;
+      state.pagination.agents = 1;
+      renderAgentsTable();
+
+      const filter = document.getElementById("activityAgentFilter");
+      const previous = filter.value;
+      filter.innerHTML = '<option value="">All agents</option>';
+      for (const a of agents) {
+        const option = document.createElement("option");
+        option.value = a.agent_id;
+        option.textContent = `${a.name} (${a.agent_id.slice(0, 8)}...)`;
+        filter.appendChild(option);
+      }
+      if (previous && agents.some((a) => a.agent_id === previous)) {
+        filter.value = previous;
+      }
+    }
+
+    async function loadActivities() {
+      const selectedAgentId = document.getElementById("activityAgentFilter").value;
+      const action = document.getElementById("activityActionFilter").value.trim();
+      const status = document.getElementById("activityStatusFilter").value.trim();
+      const createdAfter = document.getElementById("activityFromFilter").value;
+      const createdBefore = document.getElementById("activityToFilter").value;
+      const params = new URLSearchParams({ limit: String(state.perPage), offset: String(state.activityOffset) });
+      if (selectedAgentId) params.set("agent_id", selectedAgentId);
+      if (action) params.set("action", action);
+      if (status) params.set("status", status);
+      if (createdAfter) params.set("created_after", createdAfter);
+      if (createdBefore) params.set("created_before", createdBefore);
+
+      const res = await fetch(`/admin/activities?${params.toString()}`, { headers: headers() });
+      if (!res.ok) throw new Error(await parseError(res));
+
+      state.activityRows = await res.json();
+      state.activityHasMore = res.headers.get("X-Has-More") === "true";
+      renderActivityTable();
+      showStatus(`Loaded ${state.activityRows.length} activity log(s)`, true);
+    }
+
+    async function createAgent() {
+      const body = {
+        name: document.getElementById("createName").value.trim(),
+        owner: document.getElementById("createOwner").value.trim(),
+        permissions: parsePerms(document.getElementById("createPerms").value)
+      };
+
+      const res = await fetch("/admin/agents/create", {
+        method: "POST",
+        headers: headers(),
+        body: JSON.stringify(body)
+      });
+      if (!res.ok) throw new Error(await parseError(res));
+
+      const payload = await res.json();
+      const keyBox = document.getElementById("createKeyBox");
+      const keyText = document.getElementById("createKeyText");
+      keyBox.style.display = "block";
+      keyText.textContent = `Agent created. API key: ${payload.api_key}`;
+      keyBox.dataset.apiKey = payload.api_key;
+
+      showStatus("Agent created", true);
+      await loadAgents();
+      await loadActivities();
+    }
+
+    async function copyCreatedApiKey() {
+      const keyBox = document.getElementById("createKeyBox");
+      const apiKey = keyBox.dataset.apiKey || "";
+      if (!apiKey) {
+        showStatus("No API key available to copy", false);
+        return;
+      }
+      await navigator.clipboard.writeText(apiKey);
+      showStatus("API key copied to clipboard", true);
+    }
+
+    async function loadCredentials(agentId) {
+      state.selectedAgentId = agentId;
+      const res = await fetch(`/admin/agents/${agentId}/credentials`, { headers: headers() });
+      if (!res.ok) throw new Error(await parseError(res));
+
+      state.credentials = await res.json();
+      state.pagination.credentials = 1;
+      renderCredentialsTable();
+      showStatus(`Loaded ${state.credentials.length} credential(s) for ${agentId}`, true);
+    }
+
+    async function updatePermissions(agentId) {
+      const value = prompt("Enter comma-separated permissions");
+      if (!value) return;
+
+      const res = await fetch(`/admin/agents/${agentId}/permissions`, {
+        method: "PATCH",
+        headers: headers(),
+        body: JSON.stringify({ permissions: parsePerms(value) })
+      });
+      if (!res.ok) throw new Error(await parseError(res));
+
+      showStatus("Permissions updated", true);
+      await loadAgents();
+      await loadActivities();
+    }
+
+    async function revokeCredential(credentialId) {
+      const res = await fetch(`/admin/credentials/${credentialId}/revoke`, {
+        method: "POST",
+        headers: headers()
+      });
+      if (!res.ok) throw new Error(await parseError(res));
+
+      showStatus(`Credential ${credentialId} revoked`, true);
+      if (state.selectedAgentId) await loadCredentials(state.selectedAgentId);
+    }
+
+    async function exportCsv() {
+      const res = await fetch("/admin/export/activities.csv?limit=5000", { headers: headers() });
+      if (!res.ok) throw new Error(await parseError(res));
+
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "activities.csv";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showStatus("CSV exported", true);
+    }
+
+    async function loadMetrics() {
+      const res = await fetch("/admin/metrics", { headers: headers() });
+      if (!res.ok) throw new Error(await parseError(res));
+      const m = await res.json();
+      document.getElementById("mTotalReq").textContent = String(m.total_requests_24h ?? 0);
+      document.getElementById("mFailedReq").textContent = String(m.failed_requests_24h ?? 0);
+      document.getElementById("mActiveAgents").textContent = String(m.active_agents_24h ?? 0);
+      document.getElementById("mRevokedCreds").textContent = String(m.revoked_credentials_total ?? 0);
+      document.getElementById("mExpiringSoon").textContent = String(m.expiring_credentials_soon ?? 0);
+      document.getElementById("mSuspicious401").textContent = String(m.suspicious_401_events_5m_global ?? 0);
+      const actions = (m.top_actions_24h || []).map((x) => `${x.action}:${x.count}`).join(", ");
+      const agents = (m.top_agents_24h || []).map((x) => `${x.name}:${x.count}`).join(", ");
+      document.getElementById("mTopActions").textContent = actions || "-";
+      document.getElementById("mTopAgents").textContent = agents || "-";
+    }
+
+    document.getElementById("loadAgentsBtn").addEventListener("click", async () => {
+      try {
+        await loadAgents();
+        await loadActivities();
+        await loadMetrics();
+        showStatus("Refreshed", true);
+      } catch (err) {
+        showStatus(err.message, false);
+      }
+    });
+
+    document.getElementById("createBtn").addEventListener("click", async () => {
+      try { await createAgent(); }
+      catch (err) { showStatus(err.message, false); }
+    });
+
+    document.getElementById("copyCreateKeyBtn").addEventListener("click", async () => {
+      try { await copyCreatedApiKey(); }
+      catch (err) { showStatus(err.message, false); }
+    });
+
+    document.getElementById("exportBtn").addEventListener("click", async () => {
+      try { await exportCsv(); }
+      catch (err) { showStatus(err.message, false); }
+    });
+
+    document.getElementById("refreshActivityBtn").addEventListener("click", async () => {
+      state.activityOffset = 0;
+      try { await loadActivities(); await loadMetrics(); }
+      catch (err) { showStatus(err.message, false); }
+    });
+
+    document.getElementById("activityAgentFilter").addEventListener("change", async () => {
+      state.activityOffset = 0;
+      try { await loadActivities(); }
+      catch (err) { showStatus(err.message, false); }
+    });
+    document.getElementById("activityActionFilter").addEventListener("change", async () => {
+      state.activityOffset = 0;
+      try { await loadActivities(); }
+      catch (err) { showStatus(err.message, false); }
+    });
+    document.getElementById("activityStatusFilter").addEventListener("change", async () => {
+      state.activityOffset = 0;
+      try { await loadActivities(); }
+      catch (err) { showStatus(err.message, false); }
+    });
+    document.getElementById("activityFromFilter").addEventListener("change", async () => {
+      state.activityOffset = 0;
+      try { await loadActivities(); }
+      catch (err) { showStatus(err.message, false); }
+    });
+    document.getElementById("activityToFilter").addEventListener("change", async () => {
+      state.activityOffset = 0;
+      try { await loadActivities(); }
+      catch (err) { showStatus(err.message, false); }
+    });
+
+    document.getElementById("agentsPrevBtn").addEventListener("click", () => {
+      state.pagination.agents -= 1;
+      renderAgentsTable();
+    });
+    document.getElementById("agentsNextBtn").addEventListener("click", () => {
+      state.pagination.agents += 1;
+      renderAgentsTable();
+    });
+    document.getElementById("credsPrevBtn").addEventListener("click", () => {
+      state.pagination.credentials -= 1;
+      renderCredentialsTable();
+    });
+    document.getElementById("credsNextBtn").addEventListener("click", () => {
+      state.pagination.credentials += 1;
+      renderCredentialsTable();
+    });
+    document.getElementById("activityPrevBtn").addEventListener("click", () => {
+      state.activityOffset = Math.max(0, state.activityOffset - state.perPage);
+      loadActivities().catch((err) => showStatus(err.message, false));
+    });
+    document.getElementById("activityNextBtn").addEventListener("click", () => {
+      if (!state.activityHasMore) return;
+      state.activityOffset += state.perPage;
+      loadActivities().catch((err) => showStatus(err.message, false));
+    });
+    document.getElementById("themeToggleBtn").addEventListener("click", () => {
+      const current = document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
+      applyTheme(current === "light" ? "dark" : "light");
+    });
+
+    document.getElementById("logoutBtn").addEventListener("click", async () => {
+      await fetch("/auth/logout", { method: "POST" });
+      window.location.href = "/admin";
+    });
+
+    document.getElementById("agentsBody").addEventListener("click", async (e) => {
+      const target = e.target.closest("button");
+      if (!target) return;
+
+      const action = target.dataset.action;
+      const id = target.dataset.id;
+      try {
+        if (action === "credentials") await loadCredentials(id);
+        if (action === "permissions") await updatePermissions(id);
+      } catch (err) {
+        showStatus(err.message, false);
+      }
+    });
+
+    document.getElementById("credsBody").addEventListener("click", async (e) => {
+      const target = e.target.closest("button");
+      if (!target) return;
+      try { await revokeCredential(target.dataset.id); }
+      catch (err) { showStatus(err.message, false); }
+    });
+
+    applyTheme(localStorage.getItem(THEME_KEY) === "light" ? "light" : "dark");
+    Promise.all([loadAgents(), loadActivities(), loadMetrics()]).catch((err) => showStatus(err.message, false));
+  </script>
+</body>
+</html>

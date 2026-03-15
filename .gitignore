@@ -1,0 +1,29 @@
+# Python cache/artifacts
+__pycache__/
+*.py[cod]
+*.pyd
+*.pyo
+*.egg-info/
+
+# Virtual environments
+venv/
+.venv/
+
+# Local environment/secrets
+.env
+
+# Local database/runtime files
+agents.db
+*.db
+
+# Test/cache/temp outputs
+.pytest_cache/
+.pytest_tmp/
+tests_tmp/
+pytest-cache-files-*/
+.tmp/
+.piptracker
+
+# OS/editor noise
+.DS_Store
+Thumbs.db
